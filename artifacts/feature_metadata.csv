@@ -1,0 +1,31 @@
+Feature,Data_Type,Minimum,Maximum,Default_Value,Number_of_Categories,Allowed_Categories,Missing_Percentage
+AMT_INCOME_TOTAL,numeric,25650.0,117000000.0,147600.0,,,0.0
+AMT_CREDIT,numeric,45000.0,4050000.0,514777.5,,,0.0
+AMT_ANNUITY,numeric,1615.5,258025.5,24903.0,,,0.00406490845826152
+AMT_GOODS_PRICE,numeric,40500.0,4050000.0,450000.0,,,0.08983447692757959
+EXT_SOURCE_1,numeric,0.0145681324124455,0.9516239622079844,0.5054455334342673,,,56.33759877727553
+EXT_SOURCE_2,numeric,8.173616518884397e-08,0.8549996664047012,0.5659130796679341,,,0.21584663913368668
+EXT_SOURCE_3,numeric,0.0005272652387098,0.8960095494948396,0.5352762504724826,,,19.838785730545347
+DAYS_EMPLOYED,numeric,-17912.0,0.0,-1648.0,,,17.94372540730383
+NAME_INCOME_TYPE,categorical,,,Working,8.0,"Businessman, Commercial associate, Maternity leave, Pensioner, State servant, Student, Unemployed, Working",0.0
+OCCUPATION_TYPE,categorical,,,Laborers,18.0,"Accountants, Cleaning staff, Cooking staff, Core staff, Drivers, HR staff, High skill tech staff, IT staff, Laborers, Low-skill Laborers, Managers, Medicine staff, Private service staff, Realty agents, Sales staff, Secretaries, Security staff, Waiters/barmen staff",31.275405677864132
+ORGANIZATION_TYPE,categorical,,,Business Entity Type 3,58.0,"Advertising, Agriculture, Bank, Business Entity Type 1, Business Entity Type 2, Business Entity Type 3, Cleaning, Construction, Culture, Electricity, Emergency, Government, Hotel, Housing, Industry: type 1, Industry: type 10, Industry: type 11, Industry: type 12, Industry: type 13, Industry: type 2, Industry: type 3, Industry: type 4, Industry: type 5, Industry: type 6, Industry: type 7, Industry: type 8, Industry: type 9, Insurance, Kindergarten, Legal Services, Medicine, Military, Mobile, Other, Police, Postal, Realtor, Religion, Restaurant, School, Security, Security Ministries, Self-employed, Services, Telecom, Trade: type 1, Trade: type 2, Trade: type 3, Trade: type 4, Trade: type 5, Trade: type 6, Trade: type 7, Transport: type 1, Transport: type 2, Transport: type 3, Transport: type 4, University, XNA",0.0
+DAYS_BIRTH,numeric,-25229.0,-7489.0,-15744.0,,,0.0
+CNT_CHILDREN,numeric,0.0,19.0,0.0,,,0.0
+CNT_FAM_MEMBERS,numeric,1.0,20.0,2.0,,,0.000812981691652304
+NAME_EDUCATION_TYPE,categorical,,,Secondary / secondary special,5.0,"Academic degree, Higher education, Incomplete higher, Lower secondary, Secondary / secondary special",0.0
+FLAG_OWN_CAR,categorical,,,N,2.0,"N, Y",0.0
+FLAG_OWN_REALTY,categorical,,,Y,2.0,"N, Y",0.0
+OWN_CAR_AGE,numeric,0.0,91.0,9.0,,,66.02143019739195
+NAME_CONTRACT_TYPE,categorical,,,Cash loans,2.0,"Cash loans, Revolving loans",0.0
+NAME_HOUSING_TYPE,categorical,,,House / apartment,6.0,"Co-op apartment, House / apartment, Municipal apartment, Office apartment, Rented apartment, With parents",0.0
+AMT_REQ_CREDIT_BUREAU_YEAR,numeric,0.0,25.0,1.0,,,13.513381678644599
+AMT_REQ_CREDIT_BUREAU_MON,numeric,0.0,27.0,0.0,,,13.513381678644599
+AMT_REQ_CREDIT_BUREAU_QRT,numeric,0.0,19.0,0.0,,,13.513381678644599
+OBS_30_CNT_SOCIAL_CIRCLE,numeric,0.0,348.0,0.0,,,0.3296640759650093
+DEF_30_CNT_SOCIAL_CIRCLE,numeric,0.0,34.0,0.0,,,0.3296640759650093
+REGION_RATING_CLIENT,numeric,1.0,3.0,2.0,,,0.0
+REGION_POPULATION_RELATIVE,numeric,0.00029,0.072508,0.01885,,,0.0
+DAYS_REGISTRATION,numeric,-24672.0,0.0,-4505.0,,,0.0
+DAYS_ID_PUBLISH,numeric,-7197.0,0.0,-3255.0,,,0.0
+DAYS_LAST_PHONE_CHANGE,numeric,-4292.0,0.0,-757.0,,,0.000406490845826152
