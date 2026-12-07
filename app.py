@@ -1,4 +1,4 @@
-"""Explainable credit risk app (version 5: prediction, SHAP, LIME, agreement, summary, limitations).
+"""Explainable credit risk app (version 6: same features, faster start).
 
 The app only LOADS the saved model and explainers. It never retrains.
 """
@@ -13,12 +13,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import shap
 import streamlit as st
 
-import credit_preprocessing  # noqa: F401  (the saved model needs this module to be importable)
-from shap_utils import explain_customer
-from lime_utils import explain_lime_customer
+# shap, lime and the helper modules are imported later, only when they are needed,
+# so that the page appears immediately when the app starts.
 
 ARTIFACTS = Path("artifacts")
 
@@ -82,19 +80,27 @@ MISSING_BOX_FROM_PERCENT = 1.0
 # ----------------------------------------------------------------------------
 # Load the saved files once (no training happens here)
 # ----------------------------------------------------------------------------
-@st.cache_resource
-def load_artifacts():
+@st.cache_resource(show_spinner="Loading the model...")
+def load_model_files():
+    """Model, threshold and feature information (needed to draw the form and predict)."""
+    import credit_preprocessing  # noqa: F401  (the saved model needs this module to be importable)
     model = joblib.load(ARTIFACTS / "final_model.joblib")
     threshold = float(joblib.load(ARTIFACTS / "decision_threshold.joblib")["threshold"])
     with open(ARTIFACTS / "feature_metadata.json", "r", encoding="utf-8") as f:
         metadata = json.load(f)
-    shap_explainer = joblib.load(ARTIFACTS / "shap_explainer.joblib")
-    shap_mapping = joblib.load(ARTIFACTS / "shap_feature_mapping.joblib")
-    lime_sample = joblib.load(ARTIFACTS / "lime_training_sample.joblib")
-    lime_meta = joblib.load(ARTIFACTS / "lime_feature_metadata.joblib")
-    return {"model": model, "threshold": threshold, "metadata": metadata,
-            "shap_explainer": shap_explainer, "shap_mapping": shap_mapping,
-            "lime_sample": lime_sample, "lime_meta": lime_meta}
+    return {"model": model, "threshold": threshold, "metadata": metadata}
+
+
+@st.cache_resource(show_spinner="Loading the SHAP and LIME explainers...")
+def load_explainers():
+    """SHAP and LIME files (loaded the first time Predict is pressed)."""
+    import shap  # noqa: F401  (the saved SHAP explainer needs shap to be importable)
+    return {
+        "shap_explainer": joblib.load(ARTIFACTS / "shap_explainer.joblib"),
+        "shap_mapping": joblib.load(ARTIFACTS / "shap_feature_mapping.joblib"),
+        "lime_sample": joblib.load(ARTIFACTS / "lime_training_sample.joblib"),
+        "lime_meta": joblib.load(ARTIFACTS / "lime_feature_metadata.joblib"),
+    }
 
 
 # ----------------------------------------------------------------------------
@@ -190,14 +196,19 @@ def build_customer_frame(values, metadata):
 # ----------------------------------------------------------------------------
 # Page
 # ----------------------------------------------------------------------------
-artifacts = load_artifacts()
-model, threshold, metadata = artifacts["model"], artifacts["threshold"], artifacts["metadata"]
-
 st.title("Credit Risk Explainer")
 st.write(
     "Enter the details of one loan applicant. The app predicts the chance that the applicant "
     "will have repayment difficulties. This is a student project, not a real lending decision tool."
 )
+
+try:
+    artifacts = load_model_files()
+except Exception as error:  # show the real problem on the page instead of a blank screen
+    st.error("The model files could not be loaded.")
+    st.exception(error)
+    st.stop()
+model, threshold, metadata = artifacts["model"], artifacts["threshold"], artifacts["metadata"]
 
 with st.sidebar:
     st.header("About this model")
@@ -219,18 +230,25 @@ if st.button("Predict", type="primary"):
         for p in problems:
             st.write(f"- {p}")
     else:
-        customer = build_customer_frame(values, metadata)
-        probability = float(model.predict_proba(customer)[0, 1])
-        with st.spinner("Working out why the model gave this prediction..."):
-            shap_result = explain_customer(customer, model, artifacts["shap_explainer"],
-                                           artifacts["shap_mapping"])
-        with st.spinner("Building the LIME explanation (about 10 to 30 seconds)..."):
-            lime_result = explain_lime_customer(customer, model, artifacts["lime_sample"],
-                                                artifacts["lime_meta"], random_state=42)
-        st.session_state["customer"] = customer
-        st.session_state["probability"] = probability
-        st.session_state["shap_result"] = shap_result
-        st.session_state["lime_result"] = lime_result
+        try:
+            customer = build_customer_frame(values, metadata)
+            probability = float(model.predict_proba(customer)[0, 1])
+            explainers = load_explainers()
+            from shap_utils import explain_customer
+            from lime_utils import explain_lime_customer
+            with st.spinner("Working out why the model gave this prediction..."):
+                shap_result = explain_customer(customer, model, explainers["shap_explainer"],
+                                               explainers["shap_mapping"])
+            with st.spinner("Building the LIME explanation (about 10 to 30 seconds)..."):
+                lime_result = explain_lime_customer(customer, model, explainers["lime_sample"],
+                                                    explainers["lime_meta"], random_state=42)
+            st.session_state["customer"] = customer
+            st.session_state["probability"] = probability
+            st.session_state["shap_result"] = shap_result
+            st.session_state["lime_result"] = lime_result
+        except Exception as error:
+            st.error("Something went wrong while explaining this prediction.")
+            st.exception(error)
 
 if "probability" in st.session_state:
     probability = st.session_state["probability"]
@@ -266,6 +284,7 @@ def nice_value(feature, value):
 
 
 def show_shap_section(result):
+    import shap
     st.subheader("Why did the model predict this? (SHAP)")
     st.write(
         "SHAP shows how much each feature pushed the predicted chance up or down. "
