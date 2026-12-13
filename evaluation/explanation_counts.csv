@@ -1,0 +1,9 @@
+Item,Value
+Customers evaluated,30
+Customers with LIME R2 below 0.3,24
+Share with LIME R2 below 0.3,0.8
+Customers with no shared top-3 feature,1
+Customers flagged as higher risk (p >= threshold),4
+Customers with TARGET = 1,2
+Correctly flagged (p >= threshold and TARGET = 1),1
+Correctly not flagged (p < threshold and TARGET = 0),25
